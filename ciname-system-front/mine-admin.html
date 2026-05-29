@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>管理员中心 - 陈镜影城</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/movie.css">
+  <script src="js/jquery-3.2.1.min.js"></script>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo" id="back-home">陈镜影城</div>
+    <div class="nav">
+      <a href="index.html">首页</a>
+      <a href="movie.html">电影</a>
+      <a href="cinema.html">影院</a>
+      <a href="mine-admin.html" class="active">我的</a>
+    </div>
+    <div class="avatar-btn"><img src="img/avatar1.jpg" class="avatar-img"></div>
+    <div id="avatar-dropdown" style="display:none;position:absolute;top:60px;right:40px;background:rgba(30,20,60,0.97);border-radius:14px;box-shadow:0 4px 24px #6c63ff44;min-width:140px;padding:8px 0;z-index:10000;">
+      <div class="dropdown-item" id="center-link" style="padding:12px 28px;color:#b7bfff;cursor:pointer;font-size:1.08em;">管理员中心</div>
+      <div class="dropdown-item" id="logout-link" style="padding:12px 28px;color:#ff4d4f;cursor:pointer;font-size:1.08em;">退出登录</div>
+    </div>
+  </div>
+  <div class="container" style="max-width:1000px;margin:40px auto 0 auto;padding-bottom:60px;">
+    <div class="center-card" style="background:#fff;border-radius:22px;box-shadow:0 8px 36px #6c63ff22;max-width:900px;margin:0 auto;display:flex;overflow:hidden;">
+      <div style="width:220px;background:linear-gradient(120deg,#f7f7fa 80%,#e6eaff 100%);border-radius:22px 0 0 22px;padding:36px 0 0 0;min-height:420px;box-shadow:0 2px 12px #b7bfff22;">
+        <div style="font-size:1.25em;font-weight:bold;color:#6c63ff;text-align:center;margin-bottom:32px;letter-spacing:1px;">管理员中心</div>
+        <div class="admin-menu-item active" id="admin-menu-info" style="padding:12px 0 12px 36px;font-size:1.1em;color:#ff4d4f;background:#fff;border-radius:0 18px 18px 0;margin-bottom:8px;box-shadow:0 2px 8px #ffb6c122;font-weight:bold;cursor:pointer;">基本信息</div>
+        <div class="admin-menu-item" id="admin-menu-addmovie" style="padding:12px 0 12px 36px;font-size:1.1em;color:#6c63ff;background:none;border-radius:0 18px 18px 0;margin-bottom:8px;cursor:pointer;">添加电影</div>
+        <div class="admin-menu-item" id="admin-menu-addschedule" style="padding:12px 0 12px 36px;font-size:1.1em;color:#6c63ff;background:none;border-radius:0 18px 18px 0;margin-bottom:8px;cursor:pointer;">添加排片</div>
+        <div class="admin-menu-item" id="admin-menu-schedulemanage" style="padding:12px 0 12px 36px;font-size:1.1em;color:#6c63ff;background:none;border-radius:0 18px 18px 0;margin-bottom:8px;cursor:pointer;">排片管理</div>
+      </div>
+      <div style="flex:1;padding:48px 48px 32px 48px;background:linear-gradient(120deg,#fff 80%,#f7f7fa 100%);">
+        <div class="admin-info-panel">
+          <div style="font-size:1.3em;font-weight:bold;margin-bottom:24px;color:#23234a;letter-spacing:1px;">基本信息</div>
+          <div style="display:flex;gap:40px;align-items:flex-start;">
+            <div>
+              <img id="admin-avatar" class="avatar-img" src="img/avatar1.jpg" style="width:110px;height:110px;border-radius:50%;background:#eee;object-fit:cover;box-shadow:0 4px 16px #6c63ff44;">
+            </div>
+            <div style="flex:1;">
+              <div style="margin-bottom:18px;"><label style="color:#6c63ff;font-weight:bold;">管理员昵称：</label><input id="admin-nickname" type="text" class="login-input" style="width:220px;border-radius:8px;border:1.5px solid #b7bfff;padding:8px 14px;font-size:1em;box-shadow:0 2px 8px #b7bfff22;"></div>
+              <button id="admin-save-btn" class="buy-btn" style="margin-top:10px;">保存</button>
+            </div>
+          </div>
+        </div>
+        <div class="add-movie-panel" style="display:none;">
+          <div style="font-size:1.3em;font-weight:bold;margin-bottom:24px;color:#23234a;letter-spacing:1px;">添加电影</div>
+          <div id="add-movie-card">
+            <form id="add-movie-form" style="display:flex;flex-direction:column;gap:18px;">
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">中文名</label><input name="name" type="text" class="login-input" required style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">分类</label><input name="category" type="text" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">地区</label><select name="region" class="login-input" style="flex:1;"><option value="">请选择</option><option value="0">中国大陆</option><option value="1">中国香港</option><option value="2">中国台湾</option><option value="3">美国</option><option value="4">欧洲</option><option value="5">其他</option></select></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">时长</label><input name="duration" type="number" class="login-input" style="flex:1;" placeholder="分钟"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">首映时间</label><input name="premiere_time" type="text" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">导演</label><input name="director" type="text" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">主演</label><input name="actors" type="text" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:flex-start;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;line-height:2.2;">简介</label><textarea name="description" class="login-input" style="flex:1;height:60px;"></textarea></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">图片</label><input name="image" type="text" class="login-input" style="flex:1;" readonly id="movie-image-input"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">上传海报</label><input type="file" id="movie-poster-upload" accept="image/*" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">片段</label><input name="fragment" type="text" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">评分</label><input name="score" type="number" step="0.1" min="0" max="10" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">排挡开始</label><input name="schedule_start" type="date" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">排挡结束</label><input name="schedule_end" type="date" class="login-input" style="flex:1;"></div>
+              <div style="display:flex;align-items:center;gap:12px;"><label style="width:80px;color:#6c63ff;font-weight:bold;">票房</label><input name="box_office" type="number" step="0.01" class="login-input" style="flex:1;"></div>
+              <button type="submit" class="buy-btn" style="width:100%;margin-top:8px;font-size:1.12em;font-weight:bold;">提交</button>
+            </form>
+          </div>
+        </div>
+        <div class="add-schedule-panel" style="display:none;">
+          <div style="font-size:1.15em;font-weight:bold;margin-bottom:18px;color:#6c63ff;">添加排片</div>
+          <form id="add-schedule-form" style="display:flex;flex-direction:column;gap:18px;max-width:420px;margin:0 auto;background:#f7f7fa;padding:32px 32px 24px 32px;border-radius:16px;box-shadow:0 4px 24px #b7bfff22;">
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">电影</label><select id="schedule-movie" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;"></select></div>
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">影院</label><select id="schedule-cinema" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;"></select></div>
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">影厅</label><select id="schedule-hall" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;"></select></div>
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">日期</label><input type="date" id="schedule-date" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;"></div>
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">开始时间</label><input type="time" id="schedule-start" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;"></div>
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">结束时间</label><input type="time" id="schedule-end" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;" readonly></div>
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">票价</label><input type="number" id="schedule-price" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;"></div>
+            <div style="display:flex;align-items:center;gap:12px;"><label style="width:70px;color:#6c63ff;font-weight:bold;">影厅类型</label><input type="text" id="schedule-theater" required style="flex:1;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;"></div>
+            <button type="submit" class="buy-btn" style="width:100%;margin-top:8px;font-size:1.12em;font-weight:bold;">提交排片</button>
+          </form>
+        </div>
+        <div class="schedule-manage-panel" style="display:none;">
+          <div style="font-size:1.3em;font-weight:bold;margin-bottom:24px;color:#23234a;letter-spacing:1px;">排片管理</div>
+          <div style="display:flex;gap:18px;margin-bottom:18px;">
+            <select id="manage-cinema" style="padding:6px 18px;border-radius:8px;border:1.5px solid #b7bfff;"></select>
+            <select id="manage-hall" style="padding:6px 18px;border-radius:8px;border:1.5px solid #b7bfff;"></select>
+            <input type="date" id="manage-date" style="padding:6px 18px;border-radius:8px;border:1.5px solid #b7bfff;">
+            <button id="manage-query-btn" class="buy-btn">查询</button>
+          </div>
+          <div id="manage-schedule-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/mine-admin.js"></script>
+</body>
+</html> 

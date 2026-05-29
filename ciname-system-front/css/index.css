@@ -1,0 +1,251 @@
+/* index.css: 可在此扩展首页样式 */ 
+.movie-card-custom {
+  flex: 1 1 calc(20% - 18px);
+  max-width: calc(20% - 18px);
+  min-width: 220px;
+  height: 400px;
+  box-sizing: border-box;
+  padding: 18px 12px 12px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(30, 20, 60, 0.92);
+  color: #e6eaff;
+  border-radius: 22px;
+  box-shadow: 0 6px 32px #6c63ff22, 0 0 0 2px #6c63ff22;
+  border: 2px solid rgba(255,255,255,0.10);
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.movie-card-custom::after {
+  display: none !important;
+}
+.movie-card-custom:hover {
+  box-shadow: 0 8px 32px #6c63ff55, 0 0 0 2px #b7bfff88;
+  border-color: #b7bfff88;
+}
+.movie-card-custom .movie-img-bar {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.movie-card-custom .movie-poster {
+  width: 98%;
+  height: 240px;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px #0005;
+  background: #222;
+  display: block;
+}
+.movie-card-custom .movie-info-below {
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  padding: 0;
+}
+.movie-card-custom .movie-title {
+  color: #fff;
+  font-size: 1.13em;
+  font-weight: bold;
+  margin-bottom: 0;
+  margin-top: 0;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px #0003;
+}
+.movie-card-custom .movie-score {
+  color: #ffb400;
+  font-size: 1em;
+  font-weight: bold;
+  margin-bottom: 2px;
+}
+.movie-card-custom .buy-btn {
+  background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%);
+  color: #fff;
+  border-radius: 16px;
+  border: none;
+  font-size: 1em;
+  padding: 6px 32px;
+  margin: 8px auto 0 auto;
+  display: block;
+  box-shadow: 0 2px 8px #6c63ff33;
+  transition: background 0.2s, color 0.2s;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.movie-card-custom .buy-btn:hover {
+  background: #fff;
+  color: #6c63ff;
+  border: 1.5px solid #6c63ff;
+}
+.navbar .avatar-btn {
+  margin-left: auto;
+  cursor: pointer;
+  position: relative;
+}
+.avatar-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #23234a;
+  box-shadow: 0 2px 8px #6c63ff44;
+  object-fit: cover;
+}
+/* 添加电影表单美化 */
+#add-movie-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px #6c63ff22;
+  padding: 28px 18px 18px 18px;
+  margin-bottom: 10px;
+}
+#add-movie-form .login-input, #add-movie-form select, #add-movie-form textarea {
+  border-radius: 8px;
+  border: 1.5px solid #b7bfff;
+  padding: 8px 14px;
+  font-size: 1em;
+  box-shadow: 0 2px 8px #b7bfff22;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  outline: none;
+  background: #f7f7fa;
+  color: #23234a;
+}
+#add-movie-form .login-input:focus, #add-movie-form select:focus, #add-movie-form textarea:focus {
+  box-shadow: 0 4px 16px #6c63ff44;
+  border-color: #6c63ff;
+}
+#add-movie-form label {
+  color: #6c63ff;
+  font-weight: bold;
+  font-size: 1em;
+}
+#add-movie-form button.buy-btn {
+  background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%);
+  color: #fff;
+  border-radius: 16px;
+  border: none;
+  font-size: 1.12em;
+  font-weight: bold;
+  padding: 10px 0;
+  box-shadow: 0 2px 8px #6c63ff33;
+  transition: background 0.2s, color 0.2s;
+  letter-spacing: 1px;
+}
+#add-movie-form button.buy-btn:hover {
+  background: #fff;
+  color: #6c63ff;
+  border: 1.5px solid #6c63ff;
+}
+.tab-btn {
+  display: inline-block;
+  padding: 8px 24px;
+  margin: 0 8px;
+  border-radius: 18px;
+  background: #fff;
+  color: #6c63ff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #ff69b4;
+  color: #fff;
+}
+.show-all-link, .fancy-btn {
+  display: inline-block;
+  text-decoration: none;
+  color: #b7bfff;
+  font-weight: bold;
+  padding: 4px 28px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 2px 8px #b7bfff22;
+  border: 1.5px solid #b7bfff;
+  font-size: 1em;
+  letter-spacing: 1px;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s, border 0.2s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  min-width: 72px;
+  text-align: center;
+}
+.show-all-link.fancy-btn:hover, .fancy-btn:hover {
+  background: linear-gradient(90deg, #ff69b4 0%, #ffb6c1 100%);
+  color: #fff;
+  box-shadow: 0 0 24px #ffb6c1cc, 0 0 0 2px #ff69b4;
+  border: 1.5px solid #ff69b4;
+  transform: translateY(-3px) scale(1.06);
+  z-index: 2;
+}
+#score-list, #boxoffice-list {
+  background: linear-gradient(120deg, #1a1746 90%, #b7bfff22 100%);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px #6c63ff22, 0 0 0 2px #6c63ff22;
+  border: 1.5px solid rgba(255,255,255,0.10);
+  margin: 0 0 18px 0;
+  padding: 8px 0 8px 0;
+  min-width: 0;
+}
+#score-list li, #boxoffice-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 18px;
+  border-bottom: 1px solid #3a1e6e44;
+  font-size: 1.08em;
+  transition: background 0.18s, box-shadow 0.18s;
+  border-radius: 8px;
+  margin: 0 6px;
+  cursor: pointer;
+}
+#score-list li:last-child, #boxoffice-list li:last-child {
+  border-bottom: none;
+}
+#score-list li:hover, #boxoffice-list li:hover {
+  background: linear-gradient(90deg, #b7bfff33 0%, #ff69b422 100%);
+  box-shadow: 0 0 12px #ffb6c1cc;
+}
+#score-list .highlight, #boxoffice-list .highlight {
+  font-size: 1.18em;
+  font-weight: bold;
+  width: 2em;
+  text-align: center;
+  color: #b7bfff;
+}
+#score-list li:nth-child(1) .highlight, #boxoffice-list li:nth-child(1) .highlight {
+  color: #ff69b4;
+  font-size: 1.28em;
+}
+#score-list li:nth-child(2) .highlight, #boxoffice-list li:nth-child(2) .highlight {
+  color: #ffb6c1;
+}
+#score-list li:nth-child(3) .highlight, #boxoffice-list li:nth-child(3) .highlight {
+  color: #ffd700;
+}
+#score-list span, #boxoffice-list span {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#score-list span:nth-child(2), #boxoffice-list span:nth-child(2) {
+  max-width: 7em;
+  flex: 1 1 auto;
+  margin: 0 8px;
+  color: #fff;
+}
+#score-list span:last-child, #boxoffice-list span:last-child {
+  min-width: 3.5em;
+  text-align: right;
+  color: #ffb400;
+  font-family: 'Consolas', 'Menlo', 'monospace';
+  font-weight: bold;
+} 

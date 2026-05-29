@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>电影详情</title>
+  <link rel="stylesheet" href="css/movie.css">
+  <script src="js/jquery-3.2.1.min.js"></script>
+  <style>
+    body { background: #0a0f2c; color: #e6eaff; font-family: 'Segoe UI', '微软雅黑', Arial, sans-serif; }
+    .movie-info-container { max-width: 900px; margin: 40px auto; background: #181a2a; border-radius: 18px; box-shadow: 0 8px 36px #6c63ff22; padding: 32px; display: flex; gap: 40px; }
+    #movie-poster { width: 220px; height: 320px; border-radius: 16px; box-shadow: 0 8px 28px #0005; background: #222; object-fit: cover; }
+    .movie-info { flex: 1; }
+    .movie-info h2 { font-size: 2em; font-weight: bold; margin-bottom: 18px; color: #b7bfff; }
+    .movie-info p { margin: 12px 0; font-size: 1.1em; }
+    .movie-info strong { color: #b7bfff; }
+    #movie-trailer { margin-top: 24px; }
+    #buy-ticket-btn:hover { background: #fff !important; color: #6c63ff !important; border: 1.5px solid #6c63ff !important; }
+    .emoji-item { cursor: pointer; font-size: 1.5em; padding: 4px; border-radius: 4px; transition: background 0.2s; }
+    .emoji-item:hover { background: rgba(108, 99, 255, 0.3); }
+    #emoji-btn:hover { background: #e6a800 !important; }
+    #send-emoji:hover { background: #e63946 !important; }
+    .back-home-btn {
+      position: fixed;
+      bottom: 40px;
+      right: 40px;
+      background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 24px;
+      font-size: 1.1em;
+      cursor: pointer;
+      box-shadow: 0 4px 24px #6c63ff44;
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 100;
+    }
+    .back-home-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px #6c63ff66;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar" style="background: rgba(20,18,50,0.85); box-shadow: 0 2px 16px #6c63ff33; backdrop-filter: blur(8px); display: flex; align-items: center; padding: 0 40px; height: 60px; position: sticky; top: 0; z-index: 10;">
+    <div class="logo" style="font-size: 1.7em; font-weight: bold; color: #b7bfff; letter-spacing: 2px; margin-right: 40px; text-shadow: 0 0 16px #6c63ff99;">陈镜影城</div>
+    <div class="nav" style="display: flex; gap: 30px;">
+      <a href="index.html" style="color: #f2f2f2; text-decoration: none; font-size: 1.1em; padding: 8px 16px; border-radius: 6px; transition: background 0.2s, color 0.2s;">首页</a>
+      <a href="movie.html" style="color: #f2f2f2; text-decoration: none; font-size: 1.1em; padding: 8px 16px; border-radius: 6px; transition: background 0.2s, color 0.2s;">电影</a>
+      <a href="cinema.html" style="color: #f2f2f2; text-decoration: none; font-size: 1.1em; padding: 8px 16px; border-radius: 6px; transition: background 0.2s, color 0.2s;">影院</a>
+      <a href="#" id="nav-mine" style="color: #f2f2f2; text-decoration: none; font-size: 1.1em; padding: 8px 16px; border-radius: 6px; transition: background 0.2s, color 0.2s;">我的</a>
+    </div>
+  </div>
+  <div class="movie-info-container">
+    <img id="movie-poster" src="" alt="电影海报">
+    <div class="movie-info">
+      <h2 id="movie-title"></h2>
+      <p><strong>导演：</strong><span id="movie-director"></span></p>
+      <p><strong>主演：</strong><span id="movie-actors"></span></p>
+      <p><strong>上映时间：</strong><span id="movie-release"></span></p>
+      <p><strong>地区：</strong><span id="movie-region"></span></p>
+      <p><strong>时长：</strong><span id="movie-duration"></span></p>
+      <p><strong>票房：</strong><span id="movie-boxoffice"></span></p>
+      <p><strong>剧情简介：</strong><span id="movie-description"></span></p>
+      <div style="margin-top: 24px;">
+        <button id="buy-ticket-btn" style="background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%); color: #fff; border: none; border-radius: 18px; font-size: 1.2em; padding: 12px 32px; cursor: pointer; font-weight: bold; letter-spacing: 1px; transition: background 0.2s, color 0.2s; box-shadow: 0 4px 16px #6c63ff33;">立即购票</button>
+      </div>
+      <div id="movie-trailer" style="margin-top:24px;max-width:360px;"></div>
+    </div>
+  </div>
+  <!-- 评论区开始 -->
+<div class="comment-section" style="max-width:900px;margin:40px auto 0 auto;background:#181a2a;border-radius:18px;box-shadow:0 8px 36px #6c63ff22;padding:32px 32px 24px 32px;">
+  <h3 style="color:#b7bfff;margin-bottom:18px;">评论区</h3>
+  <div id="comment-form" style="margin-bottom:18px;">
+    <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;">
+      <textarea id="comment-content" placeholder="说点什么吧..." rows="3" style="flex:1;border-radius:8px;border:1.5px solid #eee;padding:10px;font-size:1.1em;"></textarea>
+      <button id="emoji-btn" style="background:#ffb400;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-size:1.2em;cursor:pointer;min-width:40px;height:40px;display:flex;align-items:center;justify-content:center;">😊</button>
+    </div>
+    <div id="emoji-panel" style="display:none;background:#23234a;border-radius:8px;padding:12px;margin-bottom:12px;border:1px solid #6c63ff;">
+      <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;">
+        <span class="emoji-item" data-emoji="😊">😊</span>
+        <span class="emoji-item" data-emoji="😂">😂</span>
+        <span class="emoji-item" data-emoji="🤣">🤣</span>
+        <span class="emoji-item" data-emoji="❤️">❤️</span>
+        <span class="emoji-item" data-emoji="👍">👍</span>
+        <span class="emoji-item" data-emoji="👎">👎</span>
+        <span class="emoji-item" data-emoji="🎬">🎬</span>
+        <span class="emoji-item" data-emoji="⭐">⭐</span>
+        <span class="emoji-item" data-emoji="🔥">🔥</span>
+        <span class="emoji-item" data-emoji="💯">💯</span>
+        <span class="emoji-item" data-emoji="😍">😍</span>
+        <span class="emoji-item" data-emoji="😭">😭</span>
+        <span class="emoji-item" data-emoji="🤔">🤔</span>
+        <span class="emoji-item" data-emoji="👏">👏</span>
+        <span class="emoji-item" data-emoji="🙏">🙏</span>
+        <span class="emoji-item" data-emoji="🎉">🎉</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <button id="submit-comment" style="background:#6c63ff;color:#fff;border:none;padding:8px 28px;border-radius:8px;font-size:1.08em;cursor:pointer;">发表评论</button>
+    </div>
+  </div>
+  <div id="comment-list"></div>
+</div>
+  <button class="back-home-btn" onclick="window.location.href='index.html'">返回首页</button>
+  <script src="js/movie-info.js"></script>
+</body>
+</html> 

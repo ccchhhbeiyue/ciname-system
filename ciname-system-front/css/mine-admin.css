@@ -1,0 +1,11 @@
+.admin-center-main { display: flex; max-width: 900px; margin: 40px auto 0 auto; background: #fff; border-radius: 18px; box-shadow: 0 8px 36px #6c63ff22; min-height: 400px; }
+.admin-side { width: 220px; background: #f7f7fa; border-radius: 18px 0 0 18px; padding: 36px 0 0 0; min-height: 400px; }
+.admin-title { font-size: 1.25em; font-weight: bold; color: #6c63ff; text-align: center; margin-bottom: 32px; }
+.admin-item { padding: 12px 0 12px 36px; font-size: 1.1em; color: #888; border-radius: 0 18px 18px 0; margin-bottom: 8px; cursor:pointer; }
+.admin-item.active { color: #ff4d4f; background: #fff; }
+.admin-content { flex: 1; padding: 48px 48px 32px 48px; }
+.admin-section-title { font-size: 1.3em; font-weight: bold; margin-bottom: 24px; color: #23234a; }
+.admin-row { display: flex; gap: 40px; align-items: flex-start; }
+.admin-avatar-img { width: 110px; height: 110px; border-radius: 50%; background: #eee; object-fit: cover; }
+.admin-form-row { margin-bottom: 18px; }
+.admin-save-btn { background: #ff4d4f; color: #fff; border: none; padding: 8px 38px; border-radius: 8px; font-size: 1.1em; cursor: pointer; } 

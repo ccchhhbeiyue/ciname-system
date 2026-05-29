@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>全部电影 - 陈镜影城</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/jquery-3.2.1.min.js"></script>
+  <link rel="stylesheet" href="css/movie.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">陈镜影城</div>
+    <div class="nav">
+      <a href="index.html">首页</a>
+      <a href="movie.html" class="active">电影</a>
+      <a href="cinema.html">影院</a>
+      <a href="#" id="nav-mine">我的</a>
+    </div>
+  </div>
+  <div class="container">
+    <div class="section-title">全部电影</div>
+    <div class="search-bar-row">
+      <input type="text" id="movie-search-input" class="movie-search-input" placeholder="输入电影名搜索...">
+      <button id="movie-search-btn" class="movie-search-btn">搜索</button>
+    </div>
+    <div class="movie-filter" id="movie-filter"></div>
+    <div class="movie-grid" id="movie-grid"></div>
+  </div>
+  <script src="js/movie.js"></script>
+</body>
+</html> 

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>订单完成</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="js/jquery-3.2.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrious/dist/qrious.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(120deg, #0a0f2c 0%, #1a1746 60%, #3a1e6e 100%);
+      color: #e6eaff;
+      font-family: 'Segoe UI', '微软雅黑', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .order-success-wrap {
+      max-width: 520px;
+      margin: 60px auto 0 auto;
+      background: rgba(30,20,60,0.97);
+      border-radius: 18px;
+      box-shadow: 0 8px 36px #6c63ff22,0 0 0 2px #6c63ff22;
+      border: 2px solid rgba(255,255,255,0.10);
+      padding: 40px 32px 32px 32px;
+      color: #e6eaff;
+      text-align: center;
+    }
+    .order-success-title {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #b7bfff;
+      margin-bottom: 18px;
+      text-shadow: 0 0 16px #6c63ff99;
+    }
+    .order-info-row {
+      font-size: 1.12em;
+      margin-bottom: 12px;
+      color: #b7bfff;
+      text-align: left;
+    }
+    .order-info-row .label {
+      color: #aaa;
+      margin-right: 6px;
+    }
+    .back-btn {
+      background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%);
+      color: #fff;
+      border-radius: 18px;
+      border: none;
+      font-size: 1.08em;
+      padding: 10px 48px;
+      margin: 24px auto 0 auto;
+      display: block;
+      box-shadow: 0 2px 8px #6c63ff33;
+      transition: background 0.2s, color 0.2s;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .back-btn:hover {
+      background: #fff;
+      color: #6c63ff;
+      border: 1.5px solid #6c63ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo" style="font-size:1.7em;font-weight:bold;color:#b7bfff;letter-spacing:2px;margin-right:40px;text-shadow:0 0 16px #6c63ff99;">未来影城</div>
+    <div class="nav">
+      <a href="index.html" class="active">首页</a>
+    </div>
+  </div>
+  <div class="order-success-wrap">
+    <div class="order-success-title">订单已完成</div>
+    <div class="order-info-row"><span class="label">电影名称：</span><span id="movieName"></span></div>
+    <div class="order-info-row"><span class="label">影院名称：</span><span id="cinemaName"></span></div>
+    <div class="order-info-row"><span class="label">座位号：</span><span id="seats"></span></div>
+    <div class="order-info-row"><span class="label">总价：</span><span id="total"></span></div>
+    <div class="order-info-row"><span class="label">验证码：</span><span id="verifyCode"></span></div>
+    <div class="order-info-row" style="text-align:center;">
+      <canvas id="qrcode"></canvas>
+      <br>
+      <button id="save-qrcode-btn" style="margin-top:10px;">保存二维码</button>
+    </div>
+    <button class="back-btn" onclick="window.location.href='index.html'">返回首页</button>
+  </div>
+  <script src="js/order.js"></script>
+</body>
+</html> 

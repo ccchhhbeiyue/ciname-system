@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>登录</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="js/jquery-3.2.1.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(120deg, #0a0f2c 0%, #1a1746 60%, #3a1e6e 100%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', '微软雅黑', Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-wrap {
+      max-width: 380px;
+      width: 96vw;
+      margin: 0 auto;
+      background: rgba(30,20,60,0.97);
+      border-radius: 22px;
+      box-shadow: 0 8px 36px #6c63ff55, 0 0 0 2px #6c63ff22;
+      border: 2px solid #6c63ff44;
+      padding: 44px 32px 32px 32px;
+      color: #b7bfff;
+      text-align: center;
+      position: relative;
+    }
+    .login-title {
+      font-size: 1.7em;
+      font-weight: bold;
+      color: #b7bfff;
+      margin-bottom: 22px;
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px #6c63ff99;
+    }
+    .login-input {
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      border-radius: 10px;
+      border: 1.5px solid #6c63ff;
+      font-size: 1.1em;
+      outline: none;
+      box-sizing: border-box;
+      background: #23234a;
+      color: #b7bfff;
+      transition: border 0.2s;
+    }
+    .login-input:focus {
+      border: 1.5px solid #b7bfff;
+      background: #181c2c;
+    }
+    .login-btn {
+      width: 100%;
+      background: #6c63ff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 0;
+      font-size: 1.15em;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 2px 8px #6c63ff33;
+      letter-spacing: 1px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .login-btn:hover {
+      background: #fff;
+      color: #6c63ff;
+      border: 1.5px solid #6c63ff;
+    }
+    .login-tip {
+      color: #ff4d4f;
+      margin-top: 12px;
+      min-height: 24px;
+      font-size: 1em;
+    }
+    #back-home-btn:hover {
+      background: rgba(108, 99, 255, 0.2);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div style="position:absolute;top:16px;left:16px;">
+      <button id="back-home-btn" style="background:none;border:none;color:#b7bfff;font-size:1.1em;cursor:pointer;padding:8px 12px;border-radius:6px;transition:background 0.2s;">
+        ← 返回首页
+      </button>
+    </div>
+    <div class="login-title">账号登录</div>
+    <input id="login-account" class="login-input" type="text" placeholder="账号/用户名">
+    <input id="login-password" class="login-input" type="password" placeholder="密码">
+    <button id="login-btn" class="login-btn">登录</button>
+    <div class="login-tip" id="login-tip"></div>
+    <div style="margin-top: 20px;text-align: center;">
+      <span style="color: #aaa;font-size: 0.95em;">还没有账号？</span>
+      <button id="register-btn" style="background:none;border:none;color:#6c63ff;font-size:0.95em;cursor:pointer;text-decoration:underline;margin-left:8px;">立即注册</button>
+    </div>
+  </div>
+  <script src="js/login.js"></script>
+</body>
+</html> 

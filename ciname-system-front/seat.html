@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>选座购票</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="js/jquery-3.2.1.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(120deg, #0a0f2c 0%, #1a1746 60%, #3a1e6e 100%);
+      color: #e6eaff;
+      font-family: 'Segoe UI', '微软雅黑', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .navbar {
+      background: rgba(20,18,50,0.85);
+      box-shadow: 0 2px 16px #6c63ff33;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .navbar .logo {
+      font-size: 1.7em;
+      font-weight: bold;
+      color: #b7bfff;
+      letter-spacing: 2px;
+      margin-right: 40px;
+      text-shadow: 0 0 16px #6c63ff99;
+    }
+    .navbar .nav {
+      display: flex;
+      gap: 30px;
+    }
+    .navbar .nav a {
+      color: #f2f2f2;
+      text-decoration: none;
+      font-size: 1.1em;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .navbar .nav a.active, .navbar .nav a:hover {
+      background: #6c63ff33;
+      color: #fff;
+    }
+    .main-seat-wrap {
+      max-width: 1200px;
+      margin: 40px auto 0 auto;
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .seat-area {
+      background: rgba(30,20,60,0.97);
+      border-radius: 18px;
+      box-shadow: 0 8px 36px #6c63ff22,0 0 0 2px #6c63ff22;
+      border: 2px solid rgba(255,255,255,0.10);
+      padding: 32px 32px 24px 32px;
+      min-width: 520px;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .seat-legend {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 18px;
+      font-size: 1.08em;
+      align-items: center;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-box {
+      width: 22px; height: 22px; border-radius: 5px; border: 2px solid #ccc; display: inline-block;
+      background: #fff;
+    }
+    .legend-box.sold { background: #e74c3c; border-color: #e74c3c; }
+    .legend-box.selected { background: #4caf50; border-color: #4caf50; }
+    .legend-box.couple { background: #fff; border-style: dashed; }
+    /* .legend-box.couple-seat { background: #ff69b4; border-color: #ff1493; } */
+    .screen-label {
+      margin: 0 auto 18px auto;
+      font-size: 1.12em;
+      color: #b7bfff;
+      letter-spacing: 2px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .seat-canvas-wrap {
+      background: #181c2c;
+      border-radius: 12px;
+      padding: 18px 12px 12px 12px;
+      box-shadow: 0 2px 12px #6c63ff22;
+      margin-bottom: 12px;
+    }
+    .seat-label {
+      margin-top: 12px;
+      color: #b7bfff;
+      font-size: 1.08em;
+      text-align: center;
+    }
+    .order-info {
+      background: rgba(30,20,60,0.97);
+      border-radius: 18px;
+      box-shadow: 0 8px 36px #6c63ff22,0 0 0 2px #6c63ff22;
+      border: 2px solid rgba(255,255,255,0.10);
+      padding: 32px 28px 24px 28px;
+      min-width: 320px;
+      color: #e6eaff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .order-info .movie-poster {
+      width: 120px;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px #0005;
+      margin-bottom: 12px;
+    }
+    .order-info .movie-title {
+      font-size: 1.18em;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .order-info .info-row {
+      margin-bottom: 8px;
+      font-size: 1.05em;
+      color: #b7bfff;
+      width: 100%;
+      text-align: left;
+    }
+    .order-info .info-row .label {
+      color: #aaa;
+      margin-right: 6px;
+    }
+    .order-info .price-row {
+      color: #ffb400;
+      font-size: 1.15em;
+      font-weight: bold;
+      margin: 10px 0 6px 0;
+      text-align: left;
+      width: 100%;
+    }
+    .order-info .seat-row {
+      color: #ff4d4f;
+      font-size: 1.08em;
+      margin-bottom: 8px;
+      text-align: left;
+      width: 100%;
+    }
+    .order-info .total-row {
+      color: #ff4d4f;
+      font-size: 1.25em;
+      font-weight: bold;
+      margin: 10px 0 16px 0;
+      text-align: left;
+      width: 100%;
+    }
+    .order-info .buy-btn {
+      background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%);
+      color: #fff;
+      border-radius: 18px;
+      border: none;
+      font-size: 1.08em;
+      padding: 10px 48px;
+      margin: 10px auto 0 auto;
+      display: block;
+      box-shadow: 0 2px 8px #6c63ff33;
+      transition: background 0.2s, color 0.2s;
+      font-weight: bold;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .order-info .buy-btn:hover {
+      background: #fff;
+      color: #6c63ff;
+      border: 1.5px solid #6c63ff;
+    }
+    
+    /* 商品选择区域美化 */
+    .goods-section {
+      position: relative;
+    }
+    
+    .goods-section::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      right: -10px;
+      bottom: -10px;
+      background: linear-gradient(135deg, rgba(255,105,180,0.1) 0%, rgba(108,99,255,0.1) 100%);
+      border-radius: 20px;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .goods-section:hover::before {
+      opacity: 1;
+    }
+    
+    #goods-list {
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* 响应式优化 */
+    @media (max-width: 1200px) {
+      .main-seat-wrap {
+        gap: 24px !important;
+      }
+      #goods-list {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 20px !important;
+      }
+    }
+    
+    @media (max-width: 900px) {
+      .main-seat-wrap {
+        flex-direction: column !important;
+        gap: 32px !important;
+      }
+      .goods-section {
+        width: 100% !important;
+        margin: 32px 0 0 0 !important;
+      }
+      #goods-list {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 18px !important;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      #goods-list {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 16px !important;
+      }
+      .goods-card {
+        max-width: 140px !important;
+        padding: 16px 12px !important;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      #goods-list {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+      }
+      .goods-card {
+        max-width: 120px !important;
+        padding: 12px 8px !important;
+      }
+      .goods-card img {
+        width: 60px !important;
+        height: 60px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">陈镜影城</div>
+    <div class="nav">
+      <a href="index.html">首页</a>
+      <a href="movie.html">电影</a>
+      <a href="cinema.html">影院</a>
+      <a href="#" id="nav-mine">我的</a>
+    </div>
+  </div>
+  <div class="main-seat-wrap" style="max-width:1200px;margin:40px auto 0 auto;display:flex;gap:40px;align-items:flex-start;justify-content:center;">
+    <div style="display:flex;flex-direction:column;align-items:flex-start;">
+      <div class="seat-area">
+        <div class="seat-legend">
+          <span class="legend-item"><span class="legend-box"></span> 普通座位</span>
+          <span class="legend-item"><span class="legend-box sold"></span> 已售座位</span>
+          <span class="legend-item"><span class="legend-box selected"></span> 已选座位</span>
+          <span class="legend-item"><span class="legend-box couple"></span> 贵宾座位 </span>
+          <span class="legend-item"><span class="legend-box" style="background:#ff69b4;border-color:#ff1493;"></span> 情侣座位 </span>
+        </div>
+        <div class="screen-label">银幕中央</div>
+        <div class="seat-canvas-wrap">
+          <canvas id="seat-canvas" width="440" height="440" style="background:#181c2c; border-radius:12px;"></canvas>
+        </div>
+        <div class="seat-label" id="seat-label">当前选中了0个座位</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;min-width:360px;">
+      <div class="order-info">
+        <img class="movie-poster" src="img/恶意.png" alt="电影海报">
+        <div class="movie-title">恶意</div>
+        <div class="info-row"><span class="label">影院：</span></div>
+        <div class="info-row"><span class="label">影厅：</span></div>
+        <div class="info-row"><span class="label">场次：</span><span style="color:#ff4d4f;"></span></div>
+        <div class="price-row">票价：￥34.5/张</div>
+        <div class="seat-row" id="seat-row">座位：</div>
+        <div class="total-row">总价：￥34.5</div>
+        <div class="info-row">手机号：195****3778</div>
+        <button class="buy-btn">确认选座</button>
+      </div>
+    </div>
+  </div>
+  <div class="goods-section" style="margin:64px auto 0 auto;width:1200px;max-width:100%;background:rgba(30,20,60,0.97);border-radius:24px;box-shadow:0 8px 36px #6c63ff22,0 0 0 2px #6c63ff22;padding:32px 0 32px 0;display:flex;flex-direction:column;align-items:center;">
+    <h3 style="color:#b7bfff;margin-bottom:28px;text-align:left;font-size:1.3em;font-weight:bold;letter-spacing:1px;border-left:4px solid #ff69b4;padding-left:12px;text-shadow:0 0 8px #ff69b444;width:90%;">可选商品/套餐</h3>
+    <div id="goods-list" style="display:grid;grid-template-columns:repeat(5, 1fr);gap:40px;justify-items:center;padding:0 32px;width:100%;box-sizing:border-box;"></div>
+  </div>
+  <script src="js/seat.js"></script>
+  <script>
+    // 动态设置"排片"按钮返回链接
+    function getQueryParam(name) {
+      const url = new URL(window.location.href);
+      return url.searchParams.get(name) || '';
+    }
+    const movieId = getQueryParam('movieId');
+    const cinemaName = getQueryParam('cinemaName');
+    const date = getQueryParam('date');
+    const scheduleId = getQueryParam('scheduleId');
+    let backUrl = 'schedule.html';
+    if (movieId && cinemaName && date) {
+      backUrl += `?movieId=${encodeURIComponent(movieId)}&cinemaName=${encodeURIComponent(cinemaName)}&date=${encodeURIComponent(date)}&scheduleId=${encodeURIComponent(scheduleId)}`;
+    }
+    document.getElementById('back-to-schedule').setAttribute('href', backUrl);
+  </script>
+  <button class="back-home-btn" onclick="window.location.href='index.html'" style="position: fixed; bottom: 40px; right: 40px; background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%); color: #fff; border: none; border-radius: 50px; padding: 16px 24px; font-size: 1.1em; cursor: pointer; box-shadow: 0 4px 24px #6c63ff44; transition: transform 0.2s, box-shadow 0.2s; z-index: 100;">返回首页</button>
+</body>
+</html> 

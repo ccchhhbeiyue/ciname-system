@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>陈镜影城首页</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/jquery-3.2.1.min.js"></script>
+  <link rel="stylesheet" href="css/index.css">
+  <style>
+    body {
+      background: linear-gradient(120deg, #0a0f2c 0%, #1a1746 60%, #3a1e6e 100%);
+      color: #e6eaff;
+      font-family: 'Segoe UI', '微软雅黑', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .navbar {
+      background: rgba(20,18,50,0.85);
+      box-shadow: 0 2px 16px #6c63ff33;
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .navbar .logo {
+      font-size: 1.7em;
+      font-weight: bold;
+      color: #b7bfff;
+      letter-spacing: 2px;
+      margin-right: 40px;
+      text-shadow: 0 0 16px #6c63ff99;
+    }
+    .navbar .nav {
+      display: flex;
+      gap: 30px;
+    }
+    .navbar .nav a {
+      color: #f2f2f2;
+      text-decoration: none;
+      font-size: 1.1em;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .navbar .nav a.active, .navbar .nav a:hover {
+      background: #6c63ff33;
+      color: #fff;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 30px auto 0 auto;
+      padding: 0 20px;
+    }
+    .section-title {
+      font-size: 1.4em;
+      color: #b7bfff;
+      margin-bottom: 18px;
+      letter-spacing: 1px;
+      border-left: 4px solid #b7bfff;
+      padding-left: 12px;
+      text-shadow: 0 0 8px #b7bfff44;
+      background: linear-gradient(90deg, #fff2 0%, #b7bfff11 100%);
+      border-radius: 4px;
+    }
+    .movie-list {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+      justify-content: flex-start;
+    }
+    .movie-card-custom {
+      flex: 1 1 calc(20% - 18px);
+      max-width: calc(20% - 18px);
+      min-width: 260px;
+      height: 480px;
+      box-sizing: border-box;
+      padding: 0 18px 18px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(30, 20, 60, 0.92);
+      color: #e6eaff;
+      border-radius: 26px;
+      box-shadow: 0 8px 36px #6c63ff22, 0 0 0 2px #6c63ff22;
+      border: 2px solid rgba(255,255,255,0.10);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .movie-card-custom .movie-img-bar {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .movie-card-custom .movie-poster {
+      width: 98%;
+      height: 340px;
+      object-fit: contain;
+      border-radius: 18px;
+      box-shadow: 0 8px 28px #0005;
+      background: #222;
+      display: block;
+    }
+    .movie-card-custom .movie-info-below {
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: none;
+      padding: 0;
+    }
+    .movie-card-custom .movie-title {
+      color: #fff;
+      font-size: 1.18em;
+      font-weight: bold;
+      margin-bottom: 0;
+      margin-top: 0;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 8px #0003;
+    }
+    .movie-card-custom .movie-score {
+      color: #ffb400;
+      font-size: 1.05em;
+      font-weight: bold;
+      margin-bottom: 2px;
+    }
+    .movie-card-custom .buy-btn {
+      background: linear-gradient(90deg, #6c63ff 60%, #b7bfff 100%);
+      color: #fff;
+      border-radius: 18px;
+      border: none;
+      font-size: 1.08em;
+      padding: 8px 38px;
+      margin: 10px auto 0 auto;
+      display: block;
+      box-shadow: 0 2px 8px #6c63ff33;
+      transition: background 0.2s, color 0.2s;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .buy-btn {
+      background: #ff69b4;
+      color: #fff;
+      box-shadow: 0 0 8px #ffb6c1;
+      border: 1.5px solid #ffb6c1;
+      border-radius: 8px;
+      padding: 6px 18px;
+      font-size: 1em;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .buy-btn:hover {
+      background: #fff;
+      color: #ff69b4;
+      box-shadow: 0 0 16px #ffb6c1;
+      border-color: #ff69b4;
+    }
+    .side-panel, .expect-card {
+      background: linear-gradient(120deg, #1a1746 90%, #b7bfff22 100%);
+      color: #e6eaff;
+      box-shadow: 0 4px 24px #6c63ff22, 0 0 0 2px #6c63ff22;
+      border: 1.5px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+    }
+    .ticket-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .ticket-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid #3a1e6e;
+      font-size: 0.98em;
+    }
+    .ticket-list li span {
+      color: #f8f1e1;
+      font-weight: bold;
+    }
+    .highlight {
+      color: #6c63ff;
+      font-size: 1.2em;
+      font-weight: bold;
+    }
+    .expect-card {
+      padding: 12px;
+      margin-top: 18px;
+      text-align: center;
+    }
+    .align-center {
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-banner-horizontal {
+      width: 100%;
+      min-width: 0;
+      max-width: 1200px;
+      margin: 0 auto 32px auto;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: flex-start;
+      height: 420px;
+      border-radius: 0 0 40px 40px;
+      box-shadow: 0 8px 48px #6c63ff33, 0 0 0 2px #6c63ff22;
+      background: linear-gradient(100deg, #1a1746 60%, #3a1e6e 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-poster-area-horizontal {
+      position: relative;
+      flex: 1 1 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      min-width: 0;
+    }
+    .hero-poster-horizontal {
+      height: 100%;
+      width: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 24px;
+      box-shadow: 0 8px 48px #6c63ff88, 0 0 0 8px #fff4;
+      object-fit: cover;
+      position: relative;
+      z-index: 2;
+      background: #fff8;
+      transition: all 0.3s;
+      display: block;
+      margin: 0 auto;
+    }
+    .glass-effect-horizontal {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      border-radius: 0 0 40px 0;
+      background: linear-gradient(120deg, #e0c3fc55 40%, #b39ddb33 100%);
+      backdrop-filter: blur(12px);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .hero-movie-list-horizontal {
+      width: 330px;
+      background: linear-gradient(120deg, #1a1746 90%, #b7bfff22 100%);
+      box-shadow: -8px 0 32px #6c63ff22;
+      border-radius: 0 0 40px 0;
+      border-left: 1.5px solid #b7bfff44;
+      font-size: 1em;
+    }
+    .hero-movie-item-horizontal {
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #b7bfff;
+      cursor: pointer;
+      padding: 12px 24px;
+      border-radius: 16px;
+      background: transparent;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 0 #fff0;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px #6c63ff44;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .hero-movie-item-horizontal.active, .hero-movie-item-horizontal:hover {
+      background: linear-gradient(90deg, #6c63ff 40%, #b39ddb 100%);
+      color: #fff;
+      box-shadow: 0 4px 24px #6c63ff55;
+    }
+    .side-panel {
+      width: 300px;
+      min-width: 220px;
+      padding: 16px 16px;
+      font-size: 1em;
+    }
+    @media (max-width: 1200px) {
+      .hero-banner-horizontal { min-width: 0; }
+      .hero-movie-list-horizontal { width: 180px; padding: 20px 8px; }
+      .hero-movie-item-horizontal { font-size: 1.1em; padding: 8px 10px; }
+      .side-panel { width: 100%; min-width: 0; padding: 18px 10px; }
+      .movie-card-custom { min-width: 120px; }
+    }
+    @media (max-width: 900px) {
+      .hero-banner-horizontal { flex-direction: column; height: auto; border-radius: 0; }
+      .hero-poster-area-horizontal { width: 100vw; height: 220px; }
+      .hero-poster-horizontal { height: 180px; border-radius: 0; }
+      .hero-movie-list-horizontal { flex-direction: row; width: 100vw; gap: 8px; padding: 8px 2vw; border-radius: 0; }
+      .hero-movie-item-horizontal { font-size: 1em; margin-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-effect"></div>
+  <div class="navbar">
+    <div class="logo">陈镜影城</div>
+    <div class="nav">
+      <a href="#" class="active">首页</a>
+      <a href="movie.html">电影</a>
+      <a href="cinema.html">影院</a>
+      <a href="#" id="nav-mine">我的</a>
+    </div>
+  </div>
+  <!-- 轮播区开始 -->
+  <div class="hero-banner-horizontal align-center">
+    <div class="hero-poster-area-horizontal">
+      <img class="hero-poster-horizontal" id="hero-poster-img" src="img/恶意.png" alt="恶意">
+      <div class="glass-effect-horizontal"></div>
+    </div>
+    <div class="hero-movie-list-horizontal" id="carousel-movie-list">
+      <!-- 轮播电影列表，后续用js渲染 -->
+    </div>
+  </div>
+  <div class="container" style="display:flex;flex-direction:row;">
+    <div style="flex:1;">
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>正在热映</span>
+        <a href="movie.html?category=hot" class="show-all-link fancy-btn">全部</a>
+      </div>
+      <div class="movie-list" id="hot-movies"></div>
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>即将上映</span>
+        <a href="movie.html?category=coming" class="show-all-link fancy-btn">全部</a>
+      </div>
+      <div class="movie-list" id="coming-movies"></div>
+      <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>经典影片</span>
+        <a href="movie.html?category=classic" class="show-all-link fancy-btn">全部</a>
+      </div>
+      <div class="movie-list" id="classic-movies"></div>
+    </div>
+    <div class="side-panel">
+      <div class="section-title" style="margin-top:0;">评分最高</div>
+      <ul class="ticket-list" id="score-list"></ul>
+      <div class="section-title" style="margin-top:24px;">票房最高</div>
+      <ul class="ticket-list" id="boxoffice-list"></ul>
+    </div>
+  </div>
+  <div class="bottom-glow-lines">
+    <div class="glow-line line1"></div>
+    <div class="glow-line line2"></div>
+    <div class="glow-line line3"></div>
+  </div>
+  <!-- 登录成功提示弹窗（主色调） -->
+  <div id="login-success-toast" style="display:none;position:fixed;top:32px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#23234a 60%,#6c63ff 100%);color:#fff;font-size:1.15em;padding:16px 38px;border-radius:16px;box-shadow:0 4px 24px #6c63ffcc;z-index:9999;font-weight:bold;letter-spacing:1px;text-align:center;">登录成功</div>
+  <!-- 头像下拉菜单 -->
+  <div id="avatar-dropdown" style="display:none;position:absolute;top:60px;right:40px;background:rgba(30,20,60,0.97);border-radius:14px;box-shadow:0 4px 24px #6c63ff44;min-width:140px;padding:8px 0;z-index:10000;">
+    <div class="dropdown-item" id="center-link" style="padding:12px 28px;color:#b7bfff;cursor:pointer;font-size:1.08em;">用户中心</div>
+    <div class="dropdown-item" id="logout-link" style="padding:12px 28px;color:#ff4d4f;cursor:pointer;font-size:1.08em;">退出登录</div>
+  </div>
+  <!-- 用户中心主界面 -->
+  <div id="user-center" style="display:none;min-height:600px;background:#fff;border-radius:18px;box-shadow:0 8px 36px #6c63ff22;margin:40px auto 0 auto;max-width:900px;padding:0;">
+    <div style="display:flex;">
+      <div style="width:220px;background:#f7f7fa;border-radius:18px 0 0 18px;padding:36px 0 0 0;min-height:600px;">
+        <div style="font-size:1.25em;font-weight:bold;color:#6c63ff;text-align:center;margin-bottom:32px;">个人中心</div>
+        <div style="padding:12px 0 12px 36px;font-size:1.1em;color:#ff4d4f;background:#fff;border-radius:0 18px 18px 0;margin-bottom:8px;">基本信息</div>
+        <div style="padding:12px 0 12px 36px;font-size:1.1em;color:#888;">我的订单</div>
+      </div>
+      <div style="flex:1;padding:48px 48px 32px 48px;">
+        <div style="font-size:1.3em;font-weight:bold;margin-bottom:24px;color:#23234a;">基本信息</div>
+        <div style="display:flex;gap:40px;align-items:flex-start;">
+          <div>
+            <img id="user-avatar" src="img/avatar1.jpg" style="width:110px;height:110px;border-radius:50%;background:#eee;object-fit:cover;">
+            <div style="margin-top:18px;"><button style="background:#eee;color:#23234a;border:none;padding:6px 18px;border-radius:8px;cursor:pointer;">更换头像</button></div>
+            <div style="color:#888;font-size:0.98em;margin-top:8px;">支持JPG/PNG，≤1M</div>
+          </div>
+          <div style="flex:1;">
+            <div style="margin-bottom:18px;">
+              <label>昵称：</label><input id="user-nickname" type="text" style="width:220px;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;">
+            </div>
+            <div style="margin-bottom:18px;">
+              <label>性别：</label>
+              <label><input type="radio" name="user-gender" value="男"> 男</label>
+              <label style="margin-left:18px;"><input type="radio" name="user-gender" value="女"> 女</label>
+            </div>
+            <div style="margin-bottom:18px;">
+              <label>生日：</label><input id="user-birthday" type="date" style="padding:6px 12px;border-radius:6px;border:1.5px solid #eee;">
+            </div>
+            <div style="margin-bottom:18px;">
+              <label>个性签名：</label><input id="user-signature" type="text" maxlength="20" style="width:320px;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;">
+            </div>
+            <button id="user-save-btn" style="background:#ff4d4f;color:#fff;border:none;padding:8px 38px;border-radius:8px;font-size:1.1em;cursor:pointer;">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- 管理员中心主界面 -->
+  <div id="admin-center" style="display:none;min-height:400px;background:#fff;border-radius:18px;box-shadow:0 8px 36px #6c63ff22;margin:40px auto 0 auto;max-width:900px;padding:0;">
+    <div style="display:flex;">
+      <div style="width:220px;background:#f7f7fa;border-radius:18px 0 0 18px;padding:36px 0 0 0;min-height:400px;">
+        <div style="font-size:1.25em;font-weight:bold;color:#6c63ff;text-align:center;margin-bottom:32px;">管理员中心</div>
+        <div style="padding:12px 0 12px 36px;font-size:1.1em;color:#ff4d4f;background:#fff;border-radius:0 18px 18px 0;margin-bottom:8px;">基本信息</div>
+      </div>
+      <div style="flex:1;padding:48px 48px 32px 48px;">
+        <div style="font-size:1.3em;font-weight:bold;margin-bottom:24px;color:#23234a;">基本信息</div>
+        <div style="display:flex;gap:40px;align-items:flex-start;">
+          <div>
+            <img id="admin-avatar" src="img/avatar1.jpg" style="width:110px;height:110px;border-radius:50%;background:#eee;object-fit:cover;">
+          </div>
+          <div style="flex:1;">
+            <div style="margin-bottom:18px;">
+              <label>管理员昵称：</label><input id="admin-nickname" type="text" style="width:220px;padding:6px 12px;border-radius:6px;border:1.5px solid #eee;">
+            </div>
+            <button id="admin-save-btn" style="background:#ff4d4f;color:#fff;border:none;padding:8px 38px;border-radius:8px;font-size:1.1em;cursor:pointer;">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="top-barrage-bar" style="display:none;position:fixed;top:0;left:0;width:100vw;height:48px;z-index:99999;pointer-events:none;background:rgba(0,0,0,0.45);">
+    <div id="barrage-text" style="position:absolute;white-space:nowrap;font-size:1.7em;font-weight:900;color:#ffffff;top:8px;left:100vw;transition:left 6s linear;">
+      陈镜影城，给你最沉浸的观影体验
+    </div>
+  </div>
+  <script src="js/index.js"></script>
+  <script>
+    // 首次打开首页弹幕条
+    if (!localStorage.getItem('barrageShown')) {
+      const bar = document.getElementById('top-barrage-bar');
+      const text = document.getElementById('barrage-text');
+      bar.style.display = 'block';
+      setTimeout(() => {
+        text.style.left = '-800px';
+      }, 100); // 启动动画
+      setTimeout(() => {
+        bar.style.display = 'none';
+        localStorage.setItem('barrageShown', '1');
+      }, 6200);
+    }
+  </script>
+</body>
+</html> 
