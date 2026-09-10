@@ -7,6 +7,15 @@
   <link rel="stylesheet" href="css/index.css">
   <link rel="stylesheet" href="css/movie.css">
   <script src="js/jquery-3.2.1.min.js"></script>
+  <script src="https://unpkg.com/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    // 备用CDN，如果主CDN失败则使用备用
+    if (typeof window.jsQR === 'undefined') {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.js';
+      document.head.appendChild(script);
+    }
+  </script>
 </head>
 <body>
   <div class="navbar">
@@ -31,6 +40,7 @@
         <div class="admin-menu-item" id="admin-menu-addmovie" style="padding:12px 0 12px 36px;font-size:1.1em;color:#6c63ff;background:none;border-radius:0 18px 18px 0;margin-bottom:8px;cursor:pointer;">添加电影</div>
         <div class="admin-menu-item" id="admin-menu-addschedule" style="padding:12px 0 12px 36px;font-size:1.1em;color:#6c63ff;background:none;border-radius:0 18px 18px 0;margin-bottom:8px;cursor:pointer;">添加排片</div>
         <div class="admin-menu-item" id="admin-menu-schedulemanage" style="padding:12px 0 12px 36px;font-size:1.1em;color:#6c63ff;background:none;border-radius:0 18px 18px 0;margin-bottom:8px;cursor:pointer;">排片管理</div>
+        <div class="admin-menu-item" id="admin-menu-verify" style="padding:12px 0 12px 36px;font-size:1.1em;color:#6c63ff;background:none;border-radius:0 18px 18px 0;margin-bottom:8px;cursor:pointer;">验票</div>
       </div>
       <div style="flex:1;padding:48px 48px 32px 48px;background:linear-gradient(120deg,#fff 80%,#f7f7fa 100%);">
         <div class="admin-info-panel">
@@ -92,9 +102,19 @@
           </div>
           <div id="manage-schedule-list"></div>
         </div>
+        <div class="verify-panel" style="display:none;">
+          <div style="font-size:1.3em;font-weight:bold;margin-bottom:24px;color:#23234a;letter-spacing:1px;">验票</div>
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;">
+            <div style="font-size:1.15em;margin-bottom:16px;color:#23234a;">上传订单二维码进行验票</div>
+            <input type="file" id="upload-qrcode" accept="image/*" style="margin-bottom:12px;">
+            <button id="do-verify-btn" class="buy-btn" style="margin-bottom:12px;">验票</button>
+            <div id="verify-result" style="margin-top:16px;font-size:1.1em;color:#4caf50;"></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+  <script src="js/common.js"></script>
   <script src="js/mine-admin.js"></script>
 </body>
 </html> 

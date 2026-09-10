@@ -250,6 +250,7 @@ $(function(){
   $('#logout-link').on('click', function(){
     localStorage.removeItem('loginUser');
     localStorage.removeItem('isAdmin');
+    localStorage.removeItem('token');
     // 跳转首页并弹窗
     window.location.href = 'index.html?logout=1';
   });

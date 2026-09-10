@@ -31,4 +31,16 @@ public class MovieDetailService {
     public List<Map<String, Object>> getSchedules(int movieId, String cinemaName, String date) {
         return movieDetailMapper.getSchedules(movieId, cinemaName, date);
     }
+
+    public List<Map<String, Object>> getAllSchedules(int id) {
+        return movieDetailMapper.getAllSchedules(id);
+    }
+
+    public List<Map<String, Object>> getComments(int id) {
+        return movieDetailMapper.getComments(id);
+    }
+
+    public void addComment(Integer userId,String userName, Map<String, Object> body){
+        movieDetailMapper.addComment(userId,userName,body);
+    }
 } 

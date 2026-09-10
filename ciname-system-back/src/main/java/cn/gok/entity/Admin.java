@@ -8,4 +8,6 @@ public class Admin {
     private String name;
     private String account;
     private String password;
+    //非数据库字段，仅用作鉴权
+    private String token;
 } 

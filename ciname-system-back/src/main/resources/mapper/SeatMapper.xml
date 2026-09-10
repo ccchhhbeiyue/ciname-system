@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.gok.mapper.SeatMapper">
+
+    <!-- 一场排片的座位一次性插入：100 个座位 = 1 条 SQL，不是 100 条 -->
+    <insert id="batchInsert">
+        INSERT INTO seat (schedule_id, row_no, col_no, status, seat_type)
+        VALUES
+        <foreach collection="seats" item="s" separator=",">
+            (#{s.scheduleId}, #{s.rowNo}, #{s.colNo}, #{s.status}, #{s.seatType})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByScheduleId">
+        DELETE FROM seat WHERE schedule_id = #{scheduleId}
+    </delete>
+
+    <select id="findByScheduleId" resultType="cn.gok.entity.Seat">
+        SELECT id, schedule_id, row_no, col_no, status, seat_type
+        FROM seat
+        WHERE schedule_id = #{scheduleId}
+        ORDER BY row_no, col_no
+    </select>
+
+    <update id="occupySeat">
+        UPDATE seat SET status = 1
+        WHERE schedule_id = #{scheduleId}
+          AND row_no = #{rowNo}
+          AND col_no = #{colNo}
+          AND status = 0
+    </update>
+
+    <update id="releaseSeat">
+        UPDATE seat SET status = 0
+        WHERE schedule_id = #{scheduleId}
+          AND row_no = #{rowNo}
+          AND col_no = #{colNo}
+          AND status = 1
+    </update>
+
+</mapper>

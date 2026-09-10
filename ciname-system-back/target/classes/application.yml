@@ -3,13 +3,24 @@ server:
 spring:
   datasource:
     url: jdbc:mysql://localhost:3306/ciname-system?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-    username: root
-    password: XLNbeiyue5
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
   main:
     allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
 mybatis:
   mapper-locations: classpath:mapper/*.xml
   type-aliases-package: cn.gok
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl 
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+jwt:
+  secret: ${JWT_SECRET}
+  expirehours: ${JWT_HOURS}
+ciname:
+  upload:
+    img-dir: C:/Users/ccc/Desktop/大二/作业/实训/ciname-system/ciname-system-front/img

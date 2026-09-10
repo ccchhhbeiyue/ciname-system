@@ -1,20 +1,19 @@
 package cn.gok.controller;
 
 import cn.gok.service.MovieDetailService;
+import io.jsonwebtoken.Claims;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
+
+import static cn.gok.constant.AuthConstant.*;
 
 @RestController
 @RequestMapping("/api")
 public class MovieDetailController {
     @Autowired
     private MovieDetailService movieDetailService;
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     @GetMapping("/movie/{id}")
     public Map<String, Object> getMovieDetail(@PathVariable int id) {
@@ -41,35 +40,27 @@ public class MovieDetailController {
             @PathVariable int movieId,
             @PathVariable String cinemaName,
             @RequestParam String date) {
-        System.out.println("!!!!!!!");
         return movieDetailService.getSchedules(movieId, cinemaName, date);
     }
 
     // 新增：查询某电影所有排片
     @GetMapping("/movie/{id}/schedules")
     public List<Map<String, Object>> getAllSchedules(@PathVariable int id) {
-        String sql = "SELECT * FROM movie_schedule WHERE movie_id=? ORDER BY date, start_time";
-        return jdbcTemplate.queryForList(sql, id);
+        return movieDetailService.getAllSchedules(id);
     }
 
     // 获取评论列表
     @GetMapping("/movie/{id}/comments")
     public List<Map<String, Object>> getComments(@PathVariable int id) {
-        String sql = "SELECT * FROM movie_comment WHERE movie_id=? ORDER BY create_time DESC";
-        return jdbcTemplate.queryForList(sql, id);
+        return movieDetailService.getComments(id);
     }
 
     // 添加评论
     @PostMapping("/movie/comment/add")
-    public String addComment(@RequestBody Map<String, Object> body) {
-        String sql = "INSERT INTO movie_comment (movie_id, movie_name, user_id, user_name, content, create_time) VALUES (?, ?, ?, ?, ?, NOW())";
-        jdbcTemplate.update(sql,
-            body.get("movie_id"),
-            body.get("movie_name"),
-            body.get("user_id"),
-            body.get("user_name"),
-            body.get("content")
-        );
+    public String addComment(@RequestBody Map<String, Object> body,@RequestAttribute(CLAIMS_ATTR) Claims claims) {
+        Integer userId=((Number)claims.get(CLAIM_USER_ID)).intValue();
+        String userName=(String)claims.get(CLAIM_NAME);
+        movieDetailService.addComment(userId, userName, body);
         return "success";
     }
 } 

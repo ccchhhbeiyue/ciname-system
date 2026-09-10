@@ -260,14 +260,8 @@ document.getElementById('seat-canvas').addEventListener('mousedown', function(e)
     updateTotal(); // 更新价格
   }
 });
-// 生成14位纯数字验证码
-function generateVerifyCode() {
-  let code = '';
-  for (let i = 0; i < 14; i++) {
-    code += Math.floor(Math.random() * 10);
-  }
-  return code;
-}
+// 验证码（14位数字）已移交服务端生成：OrderService 用 SecureRandom 生成后入库并随响应返回。
+// 前端不能再自己算一个，否则会出现"页面显示一个码、库里存另一个码"的两个真相，验票必然失败。
 document.querySelector('.order-info .buy-btn').addEventListener('click', function() {
   // 检查是否选择了座位
   if (selectedSeats.size === 0) {
@@ -286,7 +280,6 @@ document.querySelector('.order-info .buy-btn').addEventListener('click', functio
   
   // 获取用户信息
   const userName = localStorage.getItem('loginUser') || '未知用户';
-  const userId = localStorage.getItem('userId') || '未知ID';
   
   // 获取座位信息
   const seats = Array.from(selectedSeats).map(key => {
@@ -302,14 +295,10 @@ document.querySelector('.order-info .buy-btn').addEventListener('click', functio
   const now = new Date();
   const purchaseTime = now.toLocaleString('zh-CN');
   
-  // 生成验证码
-  const verifyCode = generateVerifyCode();
-  
   // 显示订单确认弹窗
   const orderDetails = `
     <div style="text-align: left; line-height:1.8">
       <p><strong>用户名：</strong>${userName}</p>
-      <p><strong>用户ID：</strong>${userId}</p>
       <p><strong>电影名：</strong>${movieName}</p>
       <p><strong>电影院名：</strong>${cinemaName}</p>
       <p><strong>大厅名：</strong>${hallName}</p>
@@ -319,16 +308,13 @@ document.querySelector('.order-info .buy-btn').addEventListener('click', functio
       <p><strong>结束时间：</strong>${endTime}</p>
       <p><strong>日期：</strong>${date}</p>
       <p><strong>总价：</strong>${total}</p>
-      <p><strong>验证码：</strong>${verifyCode}</p>
     </div>
   `;
   
   if (confirm(`确认订单信息：\n\n${orderDetails}\n\n确认提交订单吗？`)) {
-    // 生成orderId
-    const orderId = 'OD' + Date.now() + Math.floor(Math.random()*1000);
-    // 订单状态，1为已支付
-    const orderStatus = 1;
-    // 提交订单到后端
+    // 只发"客户端才知道"的数据：选了哪些座、哪场排片。
+    // orderId / verifyCode / buyTime / orderStatus 由服务端生成（业务规则不该由请求方决定），
+    // userId / userName 由服务端从 JWT claims 取（身份不能自报）。
     $.ajax({
       url: 'http://localhost:8080/api/order/submit',
       method: 'POST',
@@ -336,27 +322,23 @@ document.querySelector('.order-info .buy-btn').addEventListener('click', functio
       data: JSON.stringify({
         scheduleId,
         seats: Array.from(selectedSeats),
-        orderId: orderId,
-        userId: userId,
-        userName: userName,
         movieId: getQueryParam('movieId'),
         movieName: movieName,
         scheduleDate: date,
         startTime: startTime,
         endTime: endTime,
-        seat_str: seats, // 改为seat_str
-        verifyCode: verifyCode,
-        buyTime: purchaseTime,
-        orderStatus: orderStatus,
-        ciname_name: cinemaName, // 改为ciname_name
+        seat_str: seats,
+        ciname_name: cinemaName,
         hallName: hallName
       }),
       success: function(res) {
-        // 跳转到订单完成页，带参数
-        window.location.href = `order.html?movieName=${encodeURIComponent(movieName)}&cinemaName=${encodeURIComponent(cinemaName)}&seats=${encodeURIComponent(seats)}&total=${encodeURIComponent(total)}&verifyCode=${encodeURIComponent(verifyCode)}`;
+        // 验证码以服务端返回的为准，跳转参数用的就是这个值，order.html 再据此生成二维码
+        const realCode = (res && res.verifyCode) ? res.verifyCode : '';
+        window.location.href = `order.html?movieName=${encodeURIComponent(movieName)}&cinemaName=${encodeURIComponent(cinemaName)}&seats=${encodeURIComponent(seats)}&total=${encodeURIComponent(total)}&verifyCode=${encodeURIComponent(realCode)}`;
       },
-      error: function() {
-        alert('订单提交失败');
+      error: function(xhr) {
+        // 带上状态码：400（校验不过）/401（token失效）/404（排片不存在）/500 的排查方向完全不同
+        alert('订单提交失败：HTTP ' + xhr.status);
       }
     });
   }

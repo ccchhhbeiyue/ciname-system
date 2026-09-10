@@ -8,9 +8,8 @@ $(function(){
   }
   // 页面初始只显示基本信息区域
   $('#basic-info-area').show();
-  $('#verify-area').hide();
   $('#basic-info-btn').addClass('active').css({'color':'#ff4d4f','background':'#fff','font-weight':'bold','box-shadow':'0 2px 8px #ffb6c122'});
-  $('#verify-ticket-btn,#order-btn').removeClass('active').css({'color':'#888','background':'','font-weight':'','box-shadow':''});
+  $('#order-btn').removeClass('active').css({'color':'#888','background':'','font-weight':'','box-shadow':''});
   // 头像下拉菜单逻辑
   $('.avatar-btn').on('click', function(e){
     $('#avatar-dropdown').toggle();
@@ -20,6 +19,8 @@ $(function(){
     localStorage.removeItem('loginUser');
     localStorage.removeItem('userAccount');
     localStorage.removeItem('isAdmin');
+    localStorage.removeItem('token');
+
     window.location.href = 'index.html?logout=1';
   });
   $('#center-link').on('click', function(){
@@ -31,21 +32,21 @@ $(function(){
   $('#avatar-dropdown').on('click', function(e){e.stopPropagation();});
 
   // 用户信息自动获取与表单填充
-  $.get('http://localhost:8080/api/user/info', {account: userAccount}, function(res){
-    if(res) {
-      $('#user-nickname').val(res.name || '');
-      $('#user-avatar').attr('src', 'img/' + (res.avatar || 'avatar1.jpg'));
-      if(res.gender === '男') $('input[name="user-gender"][value="男"]').prop('checked', true);
-      if(res.gender === '女') $('input[name="user-gender"][value="女"]').prop('checked', true);
-      $('#user-birthday').val(res.birthday ? res.birthday.substring(0,10) : '');
-      $('#user-signature').val(res.signature || '');
+  $.get('http://localhost:8080/api/user/info', function(res){
+    if(res.code===200) {
+      const u=res.data;
+      $('#user-nickname').val(u.name || '');
+      $('#user-avatar').attr('src', 'img/' + (u.avatar || 'avatar1.jpg'));
+      if(u.gender === '男') $('input[name="user-gender"][value="男"]').prop('checked', true);
+      if(u.gender === '女') $('input[name="user-gender"][value="女"]').prop('checked', true);
+      $('#user-birthday').val(u.birthday ? u.birthday.substring(0,10) : '');
+      $('#user-signature').val(u.signature || '');
     }
   });
 
   // 保存编辑后的信息
   $('#user-save-btn').on('click', function(){
     const data = {
-      account: userAccount,
       name: $('#user-nickname').val().trim(),
       avatar: $('#user-avatar').attr('src').replace(/^img\//,''),
       gender: $('input[name="user-gender"]:checked').val() || '',
@@ -58,7 +59,7 @@ $(function(){
       contentType: 'application/json',
       data: JSON.stringify(data),
       success: function(res){
-        if(res === 'success'){
+        if(res.code=== 200){
           alert('保存成功！');
         }else{
           alert('保存失败，请重试');
@@ -73,25 +74,15 @@ $(function(){
   // 菜单切换逻辑
   $('#basic-info-btn').on('click', function(){
     $('#basic-info-area').show();
-    $('#verify-area').hide();
     $('#order-info-area').hide();
     $('#basic-info-btn').addClass('active').css({'color':'#ff4d4f','background':'#fff','font-weight':'bold','box-shadow':'0 2px 8px #ffb6c122'});
-    $('#verify-ticket-btn,#order-btn').removeClass('active').css({'color':'#888','background':'','font-weight':'','box-shadow':''});
-  });
-  $('#verify-ticket-btn').on('click', function(){
-    $('#basic-info-area').hide();
-    $('#verify-area').show();
-    $('#order-info-area').hide();
-    $('#verify-result').text('');
-    $('#verify-ticket-btn').addClass('active').css({'color':'#ff4d4f','background':'#fff','font-weight':'bold','box-shadow':'0 2px 8px #ffb6c122'});
-    $('#basic-info-btn,#order-btn').removeClass('active').css({'color':'#888','background':'','font-weight':'','box-shadow':''});
+    $('#order-btn').removeClass('active').css({'color':'#888','background':'','font-weight':'','box-shadow':''});
   });
   $('#order-btn').on('click', function(){
     $('#basic-info-area').hide();
-    $('#verify-area').hide();
     $('#order-info-area').show();
     $('#order-btn').addClass('active').css({'color':'#ff4d4f','background':'#fff','font-weight':'bold','box-shadow':'0 2px 8px #ffb6c122'});
-    $('#basic-info-btn,#verify-ticket-btn').removeClass('active').css({'color':'#888','background':'','font-weight':'','box-shadow':''});
+    $('#basic-info-btn').removeClass('active').css({'color':'#888','background':'','font-weight':'','box-shadow':''});
     
     // 加载用户订单信息
     loadUserOrders();
@@ -99,13 +90,10 @@ $(function(){
   
   // 加载用户订单信息
   function loadUserOrders() {
-    const userId = localStorage.getItem('userId');
-    if (!userId) {
-      $('#order-list').html('<div style="color:#aaa;text-align:center;padding:20px;">请先登录</div>');
-      return;
-    }
-    
-    $.get('http://localhost:8080/api/order/user/' + userId, function(orders) {
+    // 这里原有 if(!userId) 守卫，但 userId 在本文件从未声明（运行时 ReferenceError，
+    // 导致整个函数当场死掉、列表空白）。身份已收归服务端：后端从 JWT claims 取 userId，
+    // token 缺失/过期时返 401，由 common.js 统一清 token 并跳登录页，这个守卫已无存在必要。
+    $.get('http://localhost:8080/api/order/user', function(orders) {
       if (!orders || orders.length === 0) {
         $('#order-list').html('<div style="color:#aaa;text-align:center;padding:20px;">暂无订单</div>');
         return;
@@ -149,8 +137,10 @@ $(function(){
           refundOrder(orderId);
         }
       });
-    }).fail(function() {
-      $('#order-list').html('<div style="color:#ff4d4f;text-align:center;padding:20px;">加载订单失败，请检查网络连接</div>');
+    }).fail(function(xhr) {
+      // 原来写"请检查网络连接"是误导：401（token 失效）、500（服务端异常）也走这里，
+      // 带状态码才能区分"网断了"和"后端报错了"
+      $('#order-list').html('<div style="color:#ff4d4f;text-align:center;padding:20px;">加载订单失败（HTTP ' + xhr.status + '）</div>');
     });
   }
   
@@ -167,7 +157,7 @@ $(function(){
           // 重新加载订单列表
           loadUserOrders();
         } else {
-          alert('退票失败：' + (res.message || '未知错误'));
+          alert('退票失败：' + (res.msg || '未知错误'));
         }
       },
       error: function() {
@@ -196,77 +186,6 @@ $(function(){
     }
   }
 
-  // 验票功能
-  $('#verify-ticket-btn').on('click', function(){
-    $('#verify-area').show();
-    $('#verify-result').text('');
-  });
-  // 引入jsQR库
-  $.getScript('https://cdn.jsdelivr.net/npm/jsqr/dist/jsQR.js');
-  let lastVerifyCode = '';
-  $('#upload-qrcode').on('change', function(e){
-    const file = e.target.files[0];
-    if(!file) return;
-    
-    // 检查jsQR库是否已加载
-    if (typeof window.jsQR === 'undefined') {
-      $('#verify-result').css('color','#ff4d4f').text('二维码库加载失败，请刷新页面重试');
-      return;
-    }
-    
-    const reader = new FileReader();
-    reader.onload = function(evt){
-      const img = new Image();
-      img.onload = function(){
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0);
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const code = window.jsQR(imageData.data, canvas.width, canvas.height);
-          if(code && code.data){
-            lastVerifyCode = code.data;
-            $('#verify-result').css('color','#4caf50').text('二维码解析成功，请点击下方"验票"按钮');
-          }else{
-            lastVerifyCode = '';
-            $('#verify-result').css('color','#ff4d4f').text('二维码识别失败，请上传正确的订单二维码');
-          }
-        } catch (error) {
-          console.error('二维码解析错误:', error);
-          lastVerifyCode = '';
-          $('#verify-result').css('color','#ff4d4f').text('二维码解析出错，请检查图片格式');
-        }
-      };
-      img.src = evt.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-  $('#do-verify-btn').on('click', function(){
-    if(!lastVerifyCode){
-      $('#verify-result').css('color','#ff4d4f').text('请先上传并识别二维码');
-      return;
-    }
-    // 请求后端验票
-    $.ajax({
-      url: 'http://localhost:8080/api/order/verify',
-      method: 'POST',
-      contentType: 'application/json',
-      data: JSON.stringify({verifyCode: lastVerifyCode}),
-      success: function(res){
-        if(res.success){
-          $('#verify-result').css('color','#4caf50').text('验票成功，订单已出票！');
-        }else{
-          $('#verify-result').css('color','#ff4d4f').text('验票失败，订单不存在或已验过票');
-        }
-      },
-      error: function(){
-        $('#verify-result').css('color','#ff4d4f').text('验票请求失败');
-      }
-    });
-  });
-
   // 头像上传与预览
   $('#change-avatar-btn').on('click', function(){
     $('#avatar-file-input').click();
@@ -293,28 +212,37 @@ $(function(){
       processData: false,
       contentType: false,
       success: function(res){
-        if(res && res.startsWith('success:')){
+        // 成功时后端返回裸字符串 "success:文件名"；
+        // 失败时抛 BusinessException，由全局异常处理返回 {code,msg} 对象（HTTP 仍是 200）。
+        // 同一接口两种响应形状——这就是字符串契约的代价，后端统一成 Result 后这层判断可去掉。
+        if(typeof res === 'string' && res.startsWith('success:')){
           const imgName = res.replace('success:','').trim();
           $('#user-avatar').attr('src', 'img/' + imgName);
-          // 自动更新数据库avatar字段
+          // 自动更新数据库avatar字段（PATCH 语义：只传要改的字段）
           $.ajax({
             url: 'http://localhost:8080/api/user/update',
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({
-              account: userAccount,
               avatar: imgName
             }),
             success: function(updateRes){
-              // 可选：提示用户头像已保存
+              // 图片已落盘但库里没存，刷新后头像会丢，必须明确告诉用户
+              if(!updateRes || updateRes.code !== 200){
+                alert('头像已上传，但保存失败：' + (updateRes && updateRes.msg ? updateRes.msg : '未知错误'));
+              }
+            },
+            error: function(xhr){
+              // 原来没有 error 回调，400/401/500 全部静默失败，bug 因此藏了很久
+              alert('头像已上传，但保存失败：HTTP ' + xhr.status);
             }
           });
         }else{
-          alert('头像上传失败：' + res);
+          alert('头像上传失败：' + (res && res.msg ? res.msg : res));
         }
       },
-      error: function(){
-        alert('头像上传失败，请检查网络');
+      error: function(xhr){
+        alert('头像上传失败：HTTP ' + xhr.status);
       }
     });
   });

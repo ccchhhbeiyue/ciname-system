@@ -13,6 +13,7 @@ $(function(){
   $('#logout-link').on('click', function(){
     localStorage.removeItem('loginUser');
     localStorage.removeItem('isAdmin');
+    localStorage.removeItem('token');
     window.location.href = 'index.html?logout=1';
   });
   $('#center-link').on('click', function(){
@@ -81,6 +82,7 @@ $(function(){
     $('.add-movie-panel').hide();
     $('.add-schedule-panel').hide();
     $('.schedule-manage-panel').hide();
+    $('.verify-panel').hide();
   });
   $('#admin-menu-addmovie').on('click', function(){
     $('.admin-menu-item').removeClass('active').css({color:'#6c63ff',background:'none',boxShadow:'none'});
@@ -89,6 +91,7 @@ $(function(){
     $('.add-movie-panel').show();
     $('.add-schedule-panel').hide();
     $('.schedule-manage-panel').hide();
+    $('.verify-panel').hide();
   });
   $('#admin-menu-addschedule').on('click', function(){
     $('.admin-menu-item').removeClass('active').css({color:'#6c63ff',background:'none',boxShadow:'none'});
@@ -97,6 +100,7 @@ $(function(){
     $('.add-movie-panel').hide();
     $('.add-schedule-panel').show();
     $('.schedule-manage-panel').hide();
+    $('.verify-panel').hide();
     loadScheduleOptions();
   });
   $('#admin-menu-schedulemanage').on('click', function(){
@@ -106,6 +110,7 @@ $(function(){
     $('.add-movie-panel').hide();
     $('.add-schedule-panel').hide();
     $('.schedule-manage-panel').show();
+    $('.verify-panel').hide();
     loadManageCinemas();
   });
   $('#admin-menu-couple-seats').on('click', function(){
@@ -117,6 +122,17 @@ $(function(){
     $('.schedule-manage-panel').hide();
     // 跳转到情侣座管理页面
     window.location.href = 'couple-seat-manager.html';
+  });
+  $('#admin-menu-verify').on('click', function(){
+    $('.admin-menu-item').removeClass('active').css({color:'#6c63ff',background:'none',boxShadow:'none'});
+    $(this).addClass('active').css({color:'#ff4d4f',background:'#fff',boxShadow:'0 2px 8px #ffb6c122'});
+    $('.admin-info-panel').hide();
+    $('.add-movie-panel').hide();
+    $('.add-schedule-panel').hide();
+    $('.schedule-manage-panel').hide();
+    $('.verify-panel').show();
+    // 每次进面板清空上一次的提示，否则会看到上一张票的验票结果
+    $('#verify-result').text('');
   });
 
   // 添加电影图片上传逻辑
@@ -145,11 +161,12 @@ $(function(){
           $('#movie-image-input').val(filename);
           alert('图片上传成功！');
         }else{
-          alert('图片上传失败！');
+          // 校验不过时后端抛 BusinessException，返回 {code,msg}，把具体原因告诉用户
+          alert('图片上传失败！' + (res && res.msg ? res.msg : ''));
         }
       },
-      error: function(){
-        alert('图片上传失败！');
+      error: function(xhr){
+        alert('图片上传失败！HTTP ' + xhr.status);
       }
     });
   });
@@ -381,6 +398,87 @@ $(function(){
         var endM = total % 60;
         var endStr = (endH < 10 ? '0' : '') + endH + ':' + (endM < 10 ? '0' : '') + endM;
         $tr.find('.edit-end').val(endStr);
+      }
+    });
+  });
+
+  // ====== 验票 ======
+  // 原本长在用户中心（mine-user），但验票是影院方核销票券的动作：
+  // 核销后 order_status 变 1，而退票的 SQL 是 WHERE order_status = 0，票就再也退不了。
+  // 让任意用户能核销任意人的票 = 钱票两空，所以整块搬到管理员中心，
+  // 由后端把 /api/order/verify 纳入 AdminInterceptor 保护。
+  // jsQR 库由 mine-admin.html 的 <script> 同步引入，这里不再重复 $.getScript。
+  let lastVerifyCode = '';
+  $('#upload-qrcode').on('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+
+    // 主备两个 CDN 都没拉到时，这里才报得出来（而不是静默弹个空结果）
+    if (typeof window.jsQR === 'undefined') {
+      $('#verify-result').css('color','#ff4d4f').text('二维码库加载失败，请刷新页面重试');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      const img = new Image();
+      img.onload = function(){
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = window.jsQR(imageData.data, canvas.width, canvas.height);
+          if(code && code.data){
+            lastVerifyCode = code.data;
+            $('#verify-result').css('color','#4caf50').text('二维码解析成功，请点击下方"验票"按钮');
+          }else{
+            lastVerifyCode = '';
+            $('#verify-result').css('color','#ff4d4f').text('二维码识别失败，请上传正确的订单二维码');
+          }
+        } catch (error) {
+          console.error('二维码解析错误:', error);
+          lastVerifyCode = '';
+          $('#verify-result').css('color','#ff4d4f').text('二维码解析出错，请检查图片格式');
+        }
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  $('#do-verify-btn').on('click', function(){
+    if(!lastVerifyCode){
+      $('#verify-result').css('color','#ff4d4f').text('请先上传并识别二维码');
+      return;
+    }
+    $.ajax({
+      url: 'http://localhost:8080/api/order/verify',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({verifyCode: lastVerifyCode}),
+      success: function(res){
+        // 这个接口有三种响应形状，且全部是 HTTP 200：
+        //   {success:true}  验票成功（Controller 直接返 Map，不走 Result）
+        //   {success:false} 码不对或已验过（verifyOrder 影响行数 0）
+        //   {code:403,msg}  AdminInterceptor 拒绝——它不设 HTTP 状态码，所以走的是 success 回调
+        // 原来只有前两个分支，搬到管理员页后 403 会变成常规分支，必须单独提示，
+        // 否则普通用户看到的是"订单不存在或已验过票"，被引向完全错误的排查方向。
+        if(res.success){
+          $('#verify-result').css('color','#4caf50').text('验票成功，订单已出票！');
+        }else if(res.code === 403){
+          $('#verify-result').css('color','#ff4d4f').text('无验票权限，需要管理员账号');
+        }else{
+          $('#verify-result').css('color','#ff4d4f').text('验票失败：' + (res.msg || '订单不存在或已验过票'));
+        }
+        // 无论成败都清掉已解析的码：同一张票重复点会反复提交，
+        // 而 order_status 已经是 1，第二次必然 false，用户会误以为系统坏了
+        lastVerifyCode = '';
+        $('#upload-qrcode').val('');
+      },
+      error: function(xhr){
+        $('#verify-result').css('color','#ff4d4f').text('验票请求失败（HTTP ' + xhr.status + '）');
       }
     });
   });

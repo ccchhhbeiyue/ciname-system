@@ -58,11 +58,11 @@ $(function(){
         signature: signature
       }),
       success: function(res) {
-        if (res.success) {
-          alert('注册成功！请登录');
+        if (res.code===200) {
+          alert(res.msg);
           window.location.href = 'login.html';
         } else {
-          $('#register-tip').text(res.message || '注册失败，请重试');
+          $('#register-tip').text(res.msg || '注册失败，请重试');
         }
       },
       error: function() {

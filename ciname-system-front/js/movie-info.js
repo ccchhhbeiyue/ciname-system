@@ -73,8 +73,6 @@ $(document).on('click', '#submit-comment', function() {
     data: JSON.stringify({
       movie_id: movieId,
       movie_name: movieName,
-      user_id: userId,
-      user_name: userName,
       content: content
     }),
     success: function(res) {
